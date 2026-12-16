@@ -1,0 +1,41 @@
+@import "tailwindcss";
+
+@layer base {
+  body {
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+
+  code, pre, .font-mono {
+    font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+}
+
+/* Subtle drafting paper dot grid for the wireframe canvas */
+.wireframe-canvas-bg {
+  background-color: #F4F5F7;
+  background-image: radial-gradient(#CBD5E1 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+/* Subtle wireframe image/media placeholder crosshatch */
+.wireframe-placeholder-box {
+  background-image:
+    linear-gradient(to top right, transparent calc(50% - 0.75px), #CBD5E1, transparent calc(50% + 0.75px)),
+    linear-gradient(to bottom right, transparent calc(50% - 0.75px), #CBD5E1, transparent calc(50% + 0.75px));
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  .wireframe-canvas-bg {
+    background: #FFFFFF !important;
+  }
+  .print-full {
+    max-width: 100% !important;
+    width: 100% !important;
+    box-shadow: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+}

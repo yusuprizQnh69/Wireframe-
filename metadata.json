@@ -1,0 +1,6 @@
+{
+  "name": "CampusEvent Wireframe Studio",
+  "description": "Wireframe interaktif dan terstruktur untuk halaman pendaftaran event lomba kampus CampusFest.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

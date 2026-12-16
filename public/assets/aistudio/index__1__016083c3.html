@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CampusFest — Pendaftaran Event Lomba Kampus</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+  <!-- 1. Skip Link & Navbar Sticky -->
+  <a class="visually-hidden-focusable" href="#konten-utama">Lewati ke konten utama</a>
+
+  <nav class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top">
+    <div class="container">
+      <a class="navbar-brand" href="#">CampusFest Kampus</a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+        data-bs-target="#navbarUtama" aria-controls="navbarUtama"
+        aria-expanded="false" aria-label="Buka menu navigasi">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navbarUtama">
+        <ul class="navbar-nav ms-auto">
+          <li class="nav-item"><a class="nav-link" href="#lomba">Daftar Lomba</a></li>
+          <li class="nav-item"><a class="nav-link" href="#api-publik">API Publik</a></li>
+          <li class="nav-item"><a class="nav-link" href="#kontak">Kontak</a></li>
+        </ul>
+        <button class="btn btn-primary btn-daftar ms-lg-3" type="button"
+          data-bs-toggle="modal" data-bs-target="#modalDaftar"
+          data-id="LMB-01">Daftar Sekarang</button>
+      </div>
+    </div>
+  </nav>
+
+  <main id="konten-utama">
+    <!-- 2. Hero Carousel 3 Slide -->
+    <div id="carouselHero" class="carousel slide" data-bs-ride="carousel" data-bs-interval="5000">
+      <div class="carousel-indicators">
+        <button type="button" data-bs-target="#carouselHero" data-bs-slide-to="0" class="active" aria-current="true" aria-label="Slide 1"></button>
+        <button type="button" data-bs-target="#carouselHero" data-bs-slide-to="1" aria-label="Slide 2"></button>
+        <button type="button" data-bs-target="#carouselHero" data-bs-slide-to="2" aria-label="Slide 3"></button>
+      </div>
+      <div class="carousel-inner">
+        <div class="carousel-item active bg-dark text-white py-5">
+          <div class="container py-5 text-center">
+            <h1 class="display-5 fw-bold">Tunjukkan Bakatmu di Event Lomba Kampus</h1>
+            <p class="lead">Kompetisi akademik, teknologi, seni, dan olahraga tingkat mahasiswa — 100% Gratis.</p>
+          </div>
+        </div>
+        <div class="carousel-item bg-secondary text-white py-5">
+          <div class="container py-5 text-center">
+            <h2 class="display-5 fw-bold">Inovasi Digital &amp; Kreativitas Tanpa Batas</h2>
+            <p class="lead">Raih total hadiah jutaan rupiah dan sertifikat penghargaan rektorat.</p>
+          </div>
+        </div>
+        <div class="carousel-item bg-dark text-white py-5">
+          <div class="container py-5 text-center">
+            <h2 class="display-5 fw-bold">Pendaftaran Individu maupun Tim dalam Satu Portal</h2>
+            <p class="lead">Pilih cabang lomba favoritmu dan lengkapi data peserta sekarang juga.</p>
+          </div>
+        </div>
+      </div>
+      <button class="carousel-control-prev" type="button" data-bs-target="#carouselHero" data-bs-slide="prev">
+        <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+        <span class="visually-hidden">Sebelumnya</span>
+      </button>
+      <button class="carousel-control-next" type="button" data-bs-target="#carouselHero" data-bs-slide="next">
+        <span class="carousel-control-next-icon" aria-hidden="true"></span>
+        <span class="visually-hidden">Berikutnya</span>
+      </button>
+    </div>
+
+    <!-- 3. Section Daftar Lomba Dinamis dari JSON -->
+    <section id="lomba" class="py-5">
+      <div class="container">
+        <h2 class="mb-2">Daftar Lomba Kami</h2>
+        <p class="text-muted mb-4">Pilih lomba favoritmu atau cari berdasarkan nama lomba dan penyelenggara.</p>
+
+        <!-- Pencarian & Filter Kategori + Buka -->
+        <div class="row g-3 mb-4 align-items-center">
+          <div class="col-12 col-md-5">
+            <label for="inputCari" class="visually-hidden">Cari lomba</label>
+            <input type="search" id="inputCari" class="form-control" placeholder="Cari lomba atau penyelenggara (mis. futsal, himatika)...">
+          </div>
+          <div class="col-12 col-md-7">
+            <div class="btn-group flex-wrap" role="group" aria-label="Filter kategori lomba">
+              <button type="button" class="btn btn-outline-primary active" data-kategori="semua">Semua</button>
+              <button type="button" class="btn btn-outline-primary" data-kategori="it">IT &amp; Akademik</button>
+              <button type="button" class="btn btn-outline-primary" data-kategori="seni">Seni &amp; Desain</button>
+              <button type="button" class="btn btn-outline-primary" data-kategori="olahraga">Olahraga</button>
+              <button type="button" class="btn btn-outline-primary" data-kategori="buka">Buka</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- State Loading -->
+        <div id="statusMuat" class="text-center my-4 d-none">
+          <div class="spinner-border text-primary" role="status">
+            <span class="visually-hidden">Memuat...</span>
+          </div>
+          <p class="mt-2 mb-0 text-muted">Memuat daftar lomba…</p>
+        </div>
+
+        <!-- State Error -->
+        <div id="alertLomba" class="alert alert-danger d-none d-flex justify-content-between align-items-center" role="alert">
+          <span id="pesanError">Daftar lomba gagal dimuat.</span>
+          <button type="button" id="btnMuatUlang" class="btn btn-primary btn-sm ms-3">Muat Ulang</button>
+        </div>
+
+        <!-- Wadah Kosong Card Lomba (Dirender dari data/lomba.json) -->
+        <div class="row g-4" id="daftarLomba"></div>
+
+        <!-- State Kosong saat Hasil Filter Nihil -->
+        <p id="pesanKosong" class="text-center text-muted my-4 d-none">Tidak ada lomba yang cocok.</p>
+      </div>
+    </section>
+
+    <!-- 4. Section Perbandingan API Publik JSONPlaceholder -->
+    <section id="api-publik" class="py-5 bg-light">
+      <div class="container">
+        <h2 class="mb-2">Dari API Publik</h2>
+        <p class="text-muted mb-3">Perbandingan pengambilan data pengumuman dari API eksternal (JSONPlaceholder).</p>
+        <button type="button" id="btnApiPublik" class="btn btn-primary mb-3">Muat 5 Pengumuman</button>
+        <p id="statusApiPublik" class="text-muted small"></p>
+        <ul id="daftarApiPublik" class="list-group"></ul>
+      </div>
+    </section>
+
+    <!-- 5. Section Form Kontak Bervalidasi + Info Panitia -->
+    <section id="kontak" class="py-5">
+      <div class="container">
+        <h2 class="mb-4">Hubungi Kami</h2>
+        <div class="row g-4">
+          <div class="col-12 col-lg-7">
+            <div id="alertKontak" class="alert alert-success d-none" role="alert">
+              Terima kasih! Pertanyaan Anda sudah terkirim ke panitia.
+            </div>
+            <form id="formKontak" class="needs-validation" novalidate>
+              <div class="mb-3">
+                <label for="kontakNama" class="form-label">Nama</label>
+                <input type="text" class="form-control" id="kontakNama" required>
+                <div class="invalid-feedback">Nama wajib diisi.</div>
+              </div>
+              <div class="mb-3">
+                <label for="kontakEmail" class="form-label">Email</label>
+                <input type="email" class="form-control" id="kontakEmail" required>
+                <div class="invalid-feedback">Masukkan alamat email yang benar.</div>
+              </div>
+              <div class="mb-3">
+                <label for="kontakPesan" class="form-label">Pesan / Pertanyaan</label>
+                <textarea class="form-control" id="kontakPesan" rows="4" minlength="10" required></textarea>
+                <div class="invalid-feedback">Pesan wajib diisi, minimal 10 karakter.</div>
+              </div>
+              <div class="form-check mb-3">
+                <input class="form-check-input" type="checkbox" id="kontakSetuju" required>
+                <label class="form-check-label" for="kontakSetuju">Saya setuju dihubungi kembali oleh Panitia CampusFest.</label>
+                <div class="invalid-feedback">Centang persetujuan untuk melanjutkan.</div>
+              </div>
+              <button class="btn btn-primary" type="submit">Kirim Pesan</button>
+            </form>
+          </div>
+          <div class="col-12 col-lg-5">
+            <div class="card h-100 shadow-sm">
+              <div class="card-body">
+                <h5 class="card-title mb-3">Info Panitia</h5>
+                <p class="mb-2"><strong>Sekretariat:</strong> Gedung Student Center Lt. 1, Universitas Bhamada Slawi</p>
+                <p class="mb-2"><strong>Jam Layanan:</strong> Senin–Sabtu 08.00–16.00 WIB</p>
+                <p class="mb-0"><strong>WhatsApp Helpdesk:</strong> 0812-3456-7890</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 6. Footer -->
+  <footer class="bg-dark text-white py-4">
+    <div class="container text-center">
+      <p class="mb-0">&copy; 2026 CampusFest Kampus. Semua hak dilindungi.</p>
+    </div>
+  </footer>
+
+  <!-- Modal Pendaftaran Lomba (Otomatis muncul opsi tambahan jika lomba tim > 1 orang) -->
+  <div class="modal fade" id="modalDaftar" tabindex="-1"
+    aria-labelledby="modalDaftarLabel" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="modalDaftarLabel">Form Pendaftaran Lomba</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"
+            aria-label="Tutup"></button>
+        </div>
+        <div class="modal-body">
+          <form id="formDaftar" class="needs-validation" novalidate>
+            <div class="mb-3">
+              <label for="daftarLombaSelect" class="form-label">Cabang Lomba</label>
+              <select class="form-select" id="daftarLombaSelect" required></select>
+              <div class="invalid-feedback">Pilih cabang lomba terlebih dahulu.</div>
+            </div>
+
+            <div class="mb-3 d-flex justify-content-between align-items-center">
+              <div>
+                <span class="text-muted small d-block">Biaya Pendaftaran:</span>
+                <span class="badge text-bg-warning" id="daftarBiaya">Gratis</span>
+              </div>
+              <div class="text-end">
+                <span class="text-muted small d-block">Kategori Peserta:</span>
+                <span class="badge text-bg-info" id="daftarTipePeserta">Individu (1 Orang)</span>
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <label for="daftarNama" class="form-label" id="labelNamaUtama">Nama Lengkap Peserta</label>
+              <input type="text" class="form-control" id="daftarNama" required>
+              <div class="invalid-feedback">Nama wajib diisi.</div>
+            </div>
+
+            <div class="mb-3">
+              <label for="daftarNim" class="form-label">NIM &amp; Program Studi</label>
+              <input type="text" class="form-control" id="daftarNim" placeholder="Contoh: 24010012 - S1 Informatika" required>
+              <div class="invalid-feedback">NIM dan Program Studi wajib diisi.</div>
+            </div>
+
+            <div class="mb-3">
+              <label for="daftarWa" class="form-label">Nomor WhatsApp Aktif</label>
+              <input type="tel" class="form-control" id="daftarWa" placeholder="Contoh: 081234567890" required>
+              <div class="invalid-feedback">Nomor WhatsApp wajib diisi.</div>
+            </div>
+
+            <!-- OPSI TAMBAHAN OTOMATIS UNTUK LOMBA TIM (> 1 ORANG, MISAL FUTSAL, VOLI, DLL) -->
+            <div id="opsiTambahanTim" class="border rounded p-3 mb-3 bg-light d-none">
+              <h6 class="fw-bold mb-2 text-primary">Opsi Tambahan Pendaftaran Tim</h6>
+              <p class="small text-muted mb-2" id="infoSyaratTim">Lomba ini bersifat beregu/tim. Lengkapi data tim di bawah ini:</p>
+              
+              <div class="mb-3">
+                <label for="daftarNamaTim" class="form-label">Nama Tim / Kontingen</label>
+                <input type="text" class="form-control" id="daftarNamaTim" placeholder="Contoh: Informatika FC / Garuda Voli">
+                <div class="invalid-feedback">Nama tim wajib diisi untuk lomba beregu.</div>
+              </div>
+
+              <div class="mb-3">
+                <label for="daftarJumlahAnggota" class="form-label">Jumlah Pemain / Anggota Tim</label>
+                <input type="number" class="form-control" id="daftarJumlahAnggota" min="2" max="15" value="2">
+                <div class="invalid-feedback">Jumlah anggota tim sesuai ketentuan lomba.</div>
+              </div>
+
+              <div class="mb-0">
+                <label for="daftarAnggotaTim" class="form-label">Daftar Nama &amp; NIM Anggota Tim</label>
+                <textarea class="form-control" id="daftarAnggotaTim" rows="3" placeholder="Tuliskan nama &amp; NIM seluruh anggota tim (1 baris per anggota)..."></textarea>
+                <div class="invalid-feedback">Daftar anggota tim wajib diisi.</div>
+              </div>
+            </div>
+
+            <button class="btn btn-primary w-100" type="submit">Kirim Pendaftaran</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Ringkasan Pendaftaran -->
+  <div class="toast-container position-fixed bottom-0 end-0 p-3">
+    <div id="toastPendaftaran" class="toast" role="alert" aria-live="assertive" aria-atomic="true">
+      <div class="toast-header">
+        <strong class="me-auto">Pendaftaran Terkirim</strong>
+        <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Tutup"></button>
+      </div>
+      <div class="toast-body" id="toastPendaftaranBody"></div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
